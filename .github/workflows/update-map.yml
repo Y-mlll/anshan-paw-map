@@ -1,0 +1,35 @@
+name: Update Anshan pet map
+on:
+  schedule:
+    - cron: '23 11,23 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  refresh:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 refresh.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+  publish:
+    needs: refresh
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment: github-pages
+    timeout-minutes: 10
+    steps:
+      - uses: actions/deploy-pages@v4
