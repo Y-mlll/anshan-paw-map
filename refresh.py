@@ -149,5 +149,14 @@ def main():
     assert '/*BEGIN_DATA*/' in source and '/*END_DATA*/' in source
     page=source.split('/*BEGIN_DATA*/')[0]+'/*BEGIN_DATA*/'+payload+'/*END_DATA*/'+source.split('/*END_DATA*/')[1]
     (out/'index.html').write_text(page,'utf-8')
+    # Publish the second edition separately. The root stays on the first edition.
+    template = Path('v2.html').read_text('utf-8')
+    start, end = '/*BEGIN_DATA*/', '/*END_DATA*/'
+    assert template.count(start) == template.count(end) == 1
+    current = template.split(start)[0] + start + payload + end + template.split(end)[1]
+    edition = out / 'v2'
+    edition.mkdir(exist_ok=True)
+    (edition / 'index.html').write_text(current, 'utf-8')
+    (edition / 'live.json').write_text(payload, 'utf-8')
     print('Hotel sources confirmed:',ok,'Unavailable:',failure,'Listing:',bool(candidates),'OpenStreetMap:',osm_ok,'Total:',len(rows))
 if __name__=='__main__':main()
